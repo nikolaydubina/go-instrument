@@ -24,22 +24,7 @@ jobs:
       - name: test
         run: |
           go get -v -t -d ./...
-          mkdir ./coverage
-          go install github.com/jstemmer/go-junit-report/v2@latest
-          go test -coverprofile=./coverage/coverage.out -cover -json -v ./... 2>&1 | go-junit-report -set-exit-code > tests.xml 
-          go tool covdata textfmt -i=./coverage -o coverage.out
+          go test -cover ./...
 
       - name: fuzz
         run: go test -list . | grep Fuzz | xargs -P 8 -I {} go test -fuzz {} -fuzztime 5s .
-
-      - name: upload test results to Codecov
-        uses: codecov/test-results-action@v1
-        with:
-          token: ${{ secrets.CODECOV_TOKEN }}
-          files: tests.xml
-
-      - name: upload coverage to Codecov
-        uses: codecov/codecov-action@v4.1.1
-        with:
-          token: ${{ secrets.CODECOV_TOKEN }}
-          files: coverage.out
